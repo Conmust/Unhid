@@ -1,30 +1,21 @@
 'use strict';
 
+const { hashApiKey } = require('./keys');
+
 /**
- * MVP auth: one API key per company, configured via env as JSON, e.g.
- *   UNHID_API_KEYS={"sk_live_abc123":"acme-inc","sk_live_xyz789":"svalinn"}
- *
- * This is a placeholder. Before onboarding real design partners, replace
- * with a proper companies/api_keys table (hashed keys, rotation, per-key
- * rate limits) -- deliberately out of scope for MVP.
+ * Looks up the company_id for a bearer token against the api_keys table.
+ * Returns null for a missing, unknown, or revoked key.
  */
+async function companyForApiKey(pg, token) {
+  if (!token) return null;
 
-function loadApiKeys() {
-  const raw = process.env.UNHID_API_KEYS;
-  if (!raw) return {};
-  try {
-    return JSON.parse(raw);
-  } catch (err) {
-    console.error('[unhid] UNHID_API_KEYS is not valid JSON:', err.message);
-    return {};
-  }
-}
+  const hash = hashApiKey(token);
+  const { rows } = await pg.query(
+    `SELECT company_id FROM api_keys WHERE key_hash = $1 AND revoked_at IS NULL`,
+    [hash]
+  );
 
-const apiKeys = loadApiKeys();
-
-/** Returns the company_id for a bearer token, or null if it's not recognized. */
-function companyForApiKey(token) {
-  return apiKeys[token] ?? null;
+  return rows[0]?.company_id ?? null;
 }
 
 module.exports = { companyForApiKey };

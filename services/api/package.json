@@ -10,7 +10,10 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "migrate": "node src/migrate.js"
+    "migrate": "node src/migrate.js",
+    "create-company": "node src/cli/create-company.js",
+    "revoke-key": "node src/cli/revoke-key.js",
+    "list-companies": "node src/cli/list-companies.js"
   },
   "dependencies": {
     "fastify": "^5.2.0",

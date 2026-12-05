@@ -29,7 +29,7 @@ async function ingestRoutes(fastify) {
   fastify.post('/v0/receipts', { schema: { body: bodySchema } }, async (request, reply) => {
     const auth = request.headers.authorization || '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
-    const companyId = token && companyForApiKey(token);
+    const companyId = await companyForApiKey(fastify.pg, token);
 
     if (!companyId) {
       return reply.code(401).send({ error: 'invalid or missing API key' });
