@@ -26,8 +26,10 @@ deliberately minimal:
 - One Postgres table (`receipts`), no auto-instrumentation.
 - A real companies/API-keys table with hashed keys (see below), but no
   self-serve signup UI yet -- keys are issued via CLI.
-- No end-user login on the viewer route yet -- a real deploy needs this
-  gated behind whatever auth the integrating company already has.
+- The viewer route is gated by a signed, expiring link (`POST
+  /v0/viewer-links`), not a login of its own -- the integrating company
+  mints a link for one of its users and hands it to them. Expiry-only, no
+  revocation before then (see `src/viewer-tokens.js`).
 
 ## Running locally
 
@@ -35,7 +37,8 @@ deliberately minimal:
 npm install
 
 cp services/api/.env.example services/api/.env
-# edit services/api/.env: set DATABASE_URL
+# edit services/api/.env: set DATABASE_URL and VIEWER_LINK_SECRET
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 npm run migrate
 
@@ -46,8 +49,17 @@ npm run dev:api
 ```
 
 Then log a receipt from anywhere with the SDK, authenticated with the key
-`create-company` printed, pointed at `http://localhost:3000/v0/receipts`,
-and view it at `http://localhost:3000/<company_id>/receipts/<user_id>`.
+`create-company` printed, pointed at `http://localhost:3000/v0/receipts`.
+
+To view a user's receipts, mint a link with that same API key:
+
+```bash
+curl -X POST http://localhost:3000/v0/viewer-links \
+  -H "Authorization: Bearer <api_key>" -H "Content-Type: application/json" \
+  -d '{"user_id": "user_1"}'
+```
+
+...and open the `url` it returns.
 
 Manage keys with `npm run list-companies --workspace=services/api` and
 `npm run revoke-key --workspace=services/api -- <key_prefix>`.

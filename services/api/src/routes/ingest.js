@@ -1,6 +1,7 @@
 'use strict';
 
 const { companyForApiKey } = require('../auth');
+const { bearerToken } = require('../bearer');
 
 const receiptSchema = {
   type: 'object',
@@ -27,9 +28,7 @@ const bodySchema = {
 /** @param {import('fastify').FastifyInstance} fastify */
 async function ingestRoutes(fastify) {
   fastify.post('/v0/receipts', { schema: { body: bodySchema } }, async (request, reply) => {
-    const auth = request.headers.authorization || '';
-    const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
-    const companyId = await companyForApiKey(fastify.pg, token);
+    const companyId = await companyForApiKey(fastify.pg, bearerToken(request));
 
     if (!companyId) {
       return reply.code(401).send({ error: 'invalid or missing API key' });
