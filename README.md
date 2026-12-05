@@ -32,6 +32,9 @@ deliberately minimal:
   revocation before then (see `src/viewer-tokens.js`).
 - Deploy-ready (Dockerfile + compose.yaml), but not deployed anywhere yet
   -- no hosted instance exists at a real URL.
+- Per-API-key rate limiting on `/v0/receipts` and `/v0/viewer-links`
+  (per-IP on the public viewer route), and a test suite (SDK + API) that
+  runs in CI on every push/PR.
 
 ## Running locally
 
@@ -84,3 +87,16 @@ anything beyond local experimentation.
 deployed service) and is deploy-ready for any container host (Railway, Fly,
 Render, etc.) -- point it at that Dockerfile with build context at the repo
 root, and provide `DATABASE_URL` and `VIEWER_LINK_SECRET`.
+
+## Testing
+
+```bash
+npm test
+```
+
+Runs both workspaces' suites (SDK unit tests; API unit + integration tests
+against a real Postgres via Fastify's `.inject()` -- no network socket
+needed). The API suite expects a reachable Postgres and applies migrations
+automatically (`pretest`); point `DATABASE_URL` at your own if you're not
+using the one from "Running locally"/"Running with Docker". Runs in CI
+(`.github/workflows/ci.yml`) on every push and PR against `main`.

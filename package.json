@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "dev:api": "npm run dev --workspace=services/api",
-    "migrate": "npm run migrate --workspace=services/api"
+    "migrate": "npm run migrate --workspace=services/api",
+    "test": "npm test --workspaces --if-present"
   }
 }

@@ -13,11 +13,14 @@
     "migrate": "node src/migrate.js",
     "create-company": "node src/cli/create-company.js",
     "revoke-key": "node src/cli/revoke-key.js",
-    "list-companies": "node src/cli/list-companies.js"
+    "list-companies": "node src/cli/list-companies.js",
+    "pretest": "node -r ./test/setup.js src/migrate.js",
+    "test": "node -r ./test/setup.js --test --test-concurrency=1"
   },
   "dependencies": {
+    "@fastify/rate-limit": "^11.3.0",
+    "dotenv": "^16.4.5",
     "fastify": "^5.2.0",
-    "pg": "^8.13.0",
-    "dotenv": "^16.4.5"
+    "pg": "^8.13.0"
   }
 }
