@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: unhid
+      POSTGRES_PASSWORD: unhid_dev
+      POSTGRES_DB: unhid
+    # Unauthenticated-by-default local datastore: stays on the compose
+    # network only. Uncomment to reach it from host tools (psql, a GUI
+    # client) -- loopback only, never a wider bind.
+    # ports:
+    #   - "127.0.0.1:5432:5432"
+    volumes:
+      - unhid_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unhid -d unhid"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://unhid:unhid_dev@postgres:5432/unhid
+      # Dev-only fallback so `docker compose up` works with zero setup.
+      # Override with your own value (see services/api/.env.example) for
+      # anything beyond local experimentation.
+      VIEWER_LINK_SECRET: ${VIEWER_LINK_SECRET:-dev_only_insecure_secret_change_me}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  unhid_postgres_data:

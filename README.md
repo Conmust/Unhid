@@ -30,6 +30,8 @@ deliberately minimal:
   /v0/viewer-links`), not a login of its own -- the integrating company
   mints a link for one of its users and hands it to them. Expiry-only, no
   revocation before then (see `src/viewer-tokens.js`).
+- Deploy-ready (Dockerfile + compose.yaml), but not deployed anywhere yet
+  -- no hosted instance exists at a real URL.
 
 ## Running locally
 
@@ -63,3 +65,22 @@ curl -X POST http://localhost:3000/v0/viewer-links \
 
 Manage keys with `npm run list-companies --workspace=services/api` and
 `npm run revoke-key --workspace=services/api -- <key_prefix>`.
+
+## Running with Docker
+
+```bash
+docker compose up -d --build
+
+docker compose run --rm api node src/migrate.js
+docker compose run --rm api node src/cli/create-company.js "Acme Inc"
+```
+
+The API is at `http://localhost:3000`. `compose.yaml` ships a dev-only
+`VIEWER_LINK_SECRET` fallback so this works with zero setup -- set your own
+in a `.env` file at the repo root (read automatically by Compose) for
+anything beyond local experimentation.
+
+`services/api/Dockerfile` builds just the API (the SDK is a library, not a
+deployed service) and is deploy-ready for any container host (Railway, Fly,
+Render, etc.) -- point it at that Dockerfile with build context at the repo
+root, and provide `DATABASE_URL` and `VIEWER_LINK_SECRET`.
