@@ -1,0 +1,10 @@
+{
+  "name": "@unhid/sdk",
+  "version": "0.0.1",
+  "description": "Unhid SDK: log a structured receipt every time your backend collects, stores, or shares a piece of user data.",
+  "main": "src/index.js",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18"
+  }
+}

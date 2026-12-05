@@ -1,0 +1,13 @@
+{
+  "name": "unhid",
+  "private": true,
+  "description": "A drop-in SDK and viewer that turns what you collect about users into a plain-language, auditable receipt.",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=services/api",
+    "migrate": "npm run migrate --workspace=services/api"
+  }
+}
